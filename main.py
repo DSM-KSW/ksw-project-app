@@ -31,27 +31,17 @@ def main(page: ft.Page):
     def route_change(e: ft.RouteChangeEvent | None = None):
         page.views.clear()
 
-        # stack
-        match page.route:
-            case "/":
-                page.views.append(view.home_view(page))
-
-            case "/keyboard":
-                page.views.append(view.home_view(page))
-                page.views.append(view.keyboard_view(page))
-
-            case "/mouse":
-                page.views.append(view.home_view(page))
-                page.views.append(view.mouse_view(page))
-
-            case "/settings":
-                page.views.append(view.home_view(page))
-                page.views.append(view.settings_view(page))
+        # stack: 키보드 화면이 기본(맨 아래) 화면이다
+        page.views.append(view.keyboard_view(page))
+        if page.route == "/mouse":
+            page.views.append(view.mouse_view(page))
 
         page.update()
 
     # 뒤로가기
     async def view_pop(e: ft.ViewPopEvent):
+        if len(page.views) <= 1:
+            return
         page.views.pop()
         top_view = page.views[-1]
         await page.push_route(top_view.route)
@@ -59,8 +49,10 @@ def main(page: ft.Page):
     page.on_route_change = route_change
     page.on_view_pop = view_pop
 
-    # 맨 처음 이동할 때는 await page.push_route("/")가 안 되더라구요.
-    # / -> /라서 변경 없음으로 처리한다나 뭐라나.
+    # 앱은 키보드 화면으로 시작한다.
+    # (키보드 화면은 page.route가 "/keyboard"일 때만 키 입력을 처리하므로 경로도 맞춰 둔다)
+    # 맨 처음에는 push_route로 이동이 안 돼서 경로를 직접 정하고 화면을 그린다.
+    page.route = "/keyboard"
     route_change()
 
 

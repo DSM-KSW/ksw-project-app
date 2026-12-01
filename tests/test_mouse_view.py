@@ -80,6 +80,19 @@ class MouseViewTests(unittest.TestCase):
     def rows(self):
         return self.tooltip.content.content.controls
 
+    def test_mapped_buttons_have_their_own_color(self):
+        self.bindings = [
+            {"keys": [], "mouse": "마우스 X1", "output": [LEFT]},
+            {"keys": [], "mouse": mv.WHEEL_NAME, "output": [LEFT]},
+        ]
+        self.build_view()
+        self.assertEqual(
+            self.buttons["마우스 X1"].content.color, mv.BUTTON_MAPPED_COLOR
+        )
+        self.assertIsNone(self.buttons["마우스 X2"].content.color)
+        wheel = self.buttons[mv.WHEEL_NAME].content.controls[1]
+        self.assertEqual(wheel.bgcolor, mv.BUTTON_MAPPED_COLOR)
+
     def test_has_all_design_buttons(self):
         self.assertEqual(
             set(self.buttons),

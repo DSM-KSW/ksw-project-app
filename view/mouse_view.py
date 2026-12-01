@@ -19,6 +19,7 @@ STACK_MARGIN_X = components.TOOLTIP_WIDTH
 STACK_MARGIN_TOP = 110
 
 BUTTON_HIGHLIGHT_COLOR = components.KEY_HIGHLIGHT_COLOR
+BUTTON_MAPPED_COLOR = components.KEY_MAPPED_COLOR
 HINT_TEXT = "마우스 버튼에 마우스를 올리고 + 를 눌러 리매핑을 추가하세요"
 LEFT_CLICK = "왼쪽 클릭"
 
@@ -154,14 +155,21 @@ def mouse_view(page: ft.Page):
             state["message"] = f"백엔드 연결 실패: {error}"
 
     def set_highlight(names: set[str]):
+        # 리매핑이 설정된 버튼은 다른 색으로 표시
+        mapped = {b["mouse"] for b in state["bindings"] if b.get("mouse")}
         for name, button in buttons.items():
-            on = name in names
+            if name in names:
+                color = BUTTON_HIGHLIGHT_COLOR
+            elif name in mapped:
+                color = BUTTON_MAPPED_COLOR
+            else:
+                color = None
             if name == WHEEL_NAME:
-                wheel.bgcolor = BUTTON_HIGHLIGHT_COLOR if on else "#E5E7EB"
+                wheel.bgcolor = color or "#E5E7EB"
             else:
                 image = button.content
-                image.color = BUTTON_HIGHLIGHT_COLOR if on else None
-                image.color_blend_mode = ft.BlendMode.MODULATE if on else None
+                image.color = color
+                image.color_blend_mode = ft.BlendMode.MODULATE if color else None
 
     def render_panel():
         editing = state["editing"]

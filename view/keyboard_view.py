@@ -244,6 +244,9 @@ def keyboard_view(page: ft.Page):
                 key_button.bgcolor = KEY_SOURCE_COLOR
             elif key_id in key_ids:
                 key_button.bgcolor = components.KEY_HIGHLIGHT_COLOR
+            elif bindings_for_key(state["bindings"], key_id):
+                # 리매핑이 설정된 키는 다른 색으로 표시
+                key_button.bgcolor = components.KEY_MAPPED_COLOR
             else:
                 key_button.bgcolor = components.KEY_COLOR
 

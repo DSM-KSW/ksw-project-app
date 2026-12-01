@@ -577,6 +577,10 @@ def dispatch_ipc(message):
     with state_lock:
         if operation == "ping":
             return {"ok": True, "pid": os.getpid()}
+        if operation == "shutdown":
+            # 응답을 보낸 뒤 종료한다. 프로세스가 끝나면 Windows가 훅도 해제한다.
+            threading.Timer(0.2, os._exit, args=(0,)).start()
+            return {"ok": True}
         if operation == "status":
             return {"ok": True, "active": state["active"],
                     "keyboard_hook": state["keyboard_hook"], "mouse_hook": state["mouse_hook"],

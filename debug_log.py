@@ -55,7 +55,12 @@ def init(role: str, log_dir: Path, enabled_by_setting: bool) -> None:
     _state["role"] = role
 
     log(f"===== 시작 ({' '.join(sys.argv[1:]) or '창 모드'}) =====")
-    if getattr(sys, "frozen", False):
+    meipass = getattr(sys, "_MEIPASS", None)
+    # 단일 exe만 임시 폴더에 풀린다 (폴더 빌드는 exe 옆 _internal을 그대로 쓴다)
+    onefile = meipass is not None and not Path(meipass).is_relative_to(
+        Path(sys.executable).parent
+    )
+    if onefile:
         # 단일 exe는 부트로더(부모)가 압축을 푼 뒤 파이썬(자식)을 띄운다
         parent_created = _process_creation_time(os.getppid())
         if created is not None and parent_created is not None:

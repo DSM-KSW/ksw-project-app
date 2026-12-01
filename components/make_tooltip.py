@@ -31,15 +31,15 @@ class RemappingListParameters(TypedDict):
 
 # 투명 여백까지 포함한 툴팁 전체 높이 (툴팁을 띄울 자리를 고를 때 쓴다)
 def tooltip_height(remapping_count: int):
-    row_count = remapping_count + 1  # 리매핑 목록 + 추가 버튼
+    # 리매핑이 하나도 없을 때만 추가(+) 버튼 한 줄이 들어간다
+    if remapping_count == 0:
+        content_height = _ADD_HEIGHT
+    else:
+        content_height = _ROW_HEIGHT * remapping_count + _SPACING * (
+            remapping_count - 1
+        )
 
-    return (
-        _PADDING_Y * 2
-        + _ROW_HEIGHT * remapping_count
-        + _ADD_HEIGHT
-        + _SPACING * (row_count - 1)
-        + TOOLTIP_GAP * 2
-    )
+    return _PADDING_Y * 2 + content_height + TOOLTIP_GAP * 2
 
 
 # 키 위에 뜨는 리매핑 목록 (내용은 set_tooltip_remappings로 채움)
@@ -137,16 +137,18 @@ def set_tooltip_remappings(tooltip: ft.Container, param: RemappingListParameters
         _make_remapping_row(i, label, param) for i, label in enumerate(param["labels"])
     ]
 
-    rows.append(
-        make_hover_icon(
-            {
-                "src": "icons/add-off.svg",
-                "hover_src": "icons/add-on.svg",
-                "width": 196,
-                "height": 24,
-                "on_click": param["on_add"],
-            }
+    # 이미 설정된 리매핑이 있으면 + 버튼은 보여주지 않는다 (수정·삭제만 가능)
+    if not rows:
+        rows.append(
+            make_hover_icon(
+                {
+                    "src": "icons/add-off.svg",
+                    "hover_src": "icons/add-on.svg",
+                    "width": 196,
+                    "height": 24,
+                    "on_click": param["on_add"],
+                }
+            )
         )
-    )
 
     _list_column(tooltip).controls = rows

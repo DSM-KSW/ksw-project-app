@@ -126,7 +126,8 @@ class KeyboardViewTests(unittest.TestCase):
         self.assertFalse(save.visible)
 
         hover(self.keys["g"])
-        labels = [row.content.controls[0].value for row in self.tooltip_rows()[:-1]]
+        # 리매핑이 생기면 + 버튼 없이 리매핑 줄만 남는다
+        labels = [row.content.controls[0].value for row in self.tooltip_rows()]
         self.assertEqual(labels, ["→ Ctrl+Win+←"])
 
     def test_clicking_a_selected_key_again_removes_it(self):
@@ -140,6 +141,16 @@ class KeyboardViewTests(unittest.TestCase):
         kv.backend_client.set_binding.assert_not_called()
         self.assertIn("하나 이상", text.value)
 
+    def test_mapped_keys_have_their_own_color(self):
+        self.bindings = [{"keys": [CTRL, G], "mouse": None, "output": [0x41]}]
+        self.build_view()
+        self.assertEqual(self.keys["g"].bgcolor, kv.components.KEY_MAPPED_COLOR)
+        self.assertEqual(self.keys["left-ctrl"].bgcolor, kv.components.KEY_MAPPED_COLOR)
+        self.assertEqual(self.keys["h"].bgcolor, kv.components.KEY_COLOR)
+        # 호버 중에는 하이라이트, 툴팁이 닫히면 다시 리매핑 색
+        hover(self.keys["g"])
+        self.assertEqual(self.keys["g"].bgcolor, kv.components.KEY_HIGHLIGHT_COLOR)
+
     def test_delete_remapping_calls_backend(self):
         self.bindings = [{"keys": [G], "mouse": None, "output": [0x41]}]
         self.build_view()  # 화면을 다시 만들어 저장된 리매핑을 읽게 한다
@@ -149,6 +160,10 @@ class KeyboardViewTests(unittest.TestCase):
         delete_icon.on_click()
         kv.backend_client.delete_binding.assert_called_once_with([G], None)
         self.assertEqual(len(self.tooltip_rows()), 1)  # + 버튼만 남음
+        self.assertEqual(self.keys["g"].bgcolor, kv.components.KEY_HIGHLIGHT_COLOR)
+        self.assertNotIn(
+            kv.components.KEY_MAPPED_COLOR, {k.bgcolor for k in self.keys.values()}
+        )
 
     def test_f12_cannot_be_a_source_key(self):
         hover(self.keys["func-12"])

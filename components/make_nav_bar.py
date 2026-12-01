@@ -41,6 +41,9 @@ def make_nav_bar(param: NavBarParameters):
     collapse_icon = make_icon("icons/nav-collapse.svg", 44, 44, 0, toggle)
     route_icons = ft.Row(
         controls=[
+            make_icon(
+                "icons/nav-settings.svg", 36, 36, 4, make_route_click("/settings")
+            ),
             make_icon("icons/nav-mouse.svg", 32, 32, 6, make_route_click("/mouse")),
             make_icon(
                 "icons/nav-keyboard.svg",

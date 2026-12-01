@@ -46,7 +46,13 @@ def ensure_background(timeout=5.0):
             ]
         process = subprocess.Popen(
             command,
-            cwd=str(Path(__file__).resolve().parent),
+            # onefile 빌드에서는 __file__이 부모의 임시 압축 해제 폴더라서,
+            # 부모가 종료될 때 지워질 수 있도록 exe 옆 폴더를 cwd로 쓴다.
+            cwd=str(
+                Path(sys.executable).resolve().parent
+                if getattr(sys, "frozen", False)
+                else Path(__file__).resolve().parent
+            ),
             env={**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"}
             if getattr(sys, "frozen", False)
             else os.environ.copy(),

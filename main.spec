@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller 빌드 설정: `pyinstaller main.spec` -> dist/dsm-ksw-project/
+# PyInstaller 빌드 설정: `pyinstaller main.spec` -> dist/dsm-ksw-project.exe (단일 파일)
 import os
 import urllib.request
 
@@ -40,12 +40,14 @@ a = Analysis(
 )
 pyz = PYZ(a.pure)
 
+# onefile: 바이너리와 데이터를 전부 exe 하나에 넣는다. 실행 시 임시 폴더(_MEIPASS)에 풀린다.
 exe = EXE(
     pyz,
     a.scripts,
+    a.binaries,
+    a.datas,
     [],
     name="dsm-ksw-project",
-    exclude_binaries=True,
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -60,11 +62,3 @@ exe = EXE(
     entitlements_file=None,
 )
 
-coll = COLLECT(
-    exe,
-    a.binaries,
-    a.datas,
-    strip=False,
-    upx=False,
-    name="dsm-ksw-project",
-)

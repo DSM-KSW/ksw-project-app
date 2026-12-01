@@ -23,7 +23,9 @@ def _ping():
         return False
 
 
-def ensure_background(timeout=5.0):
+# onefile exe는 시작할 때마다 임시 폴더에 압축을 풀어서 워커가 뜨는 데
+# 몇 초(첫 실행·백신 검사 시 더)가 걸린다. 그래서 넉넉하게 기다린다.
+def ensure_background(timeout=30.0):
     """Reconnect if possible, otherwise launch a windowless independent child."""
     if sys.platform != "win32":
         raise RuntimeError("리매핑 백엔드는 Windows에서만 실행됩니다")

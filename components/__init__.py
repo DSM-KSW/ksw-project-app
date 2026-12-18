@@ -3,6 +3,7 @@ from components.make_hover_icon import is_hover_enter, make_hover_icon
 from components.make_key_button import (
     KEY_COLOR,
     KEY_HIGHLIGHT_COLOR,
+    KEY_MAPPED_COLOR,
     KeyButtonParameters,
     make_key_button,
 )
@@ -17,6 +18,7 @@ from components.make_tooltip import (
 __all__ = [
     "KEY_COLOR",
     "KEY_HIGHLIGHT_COLOR",
+    "KEY_MAPPED_COLOR",
     "TOOLTIP_WIDTH",
     "KeyButtonParameters",
     "is_hover_enter",

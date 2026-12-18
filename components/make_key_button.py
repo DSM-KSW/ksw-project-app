@@ -6,6 +6,7 @@ from components.make_hover_icon import is_hover_enter
 
 KEY_COLOR = "#D3D3D3"
 KEY_HIGHLIGHT_COLOR = "#00C3D0"
+KEY_MAPPED_COLOR = "#A8E6EA"  # 리매핑이 설정된 키 (하이라이트 색을 옅게)
 
 
 class KeyButtonParameters(TypedDict):
